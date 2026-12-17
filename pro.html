@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carnet Crédit</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f4;--card:#fff;--tx:#1c2420;--mut:#6b7670;--ac:#128c4a;--acx:#fff;--bd:#e2e6e0;--red:#c0392b;--amb:#b7791f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121614;--card:#1b211e;--tx:#eef2ef;--mut:#93a09a;--ac:#2fbf71;--acx:#08150e;--bd:#2a332e;--red:#ff7b6b;--amb:#f0b550}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121614;--card:#1b211e;--tx:#eef2ef;--mut:#93a09a;--ac:#2fbf71;--acx:#08150e;--bd:#2a332e;--red:#ff7b6b;--amb:#f0b550}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:560px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:20px;margin:4px 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.stats .big{font-size:22px;font-weight:700;color:var(--ac)}
+.stats .big.r{color:var(--red)}
+.lbl{font-size:12px;color:var(--mut)}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px;margin:6px 0}
+button{font:inherit;border:0;border-radius:10px;padding:10px 12px;background:var(--bd);color:var(--tx);cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1;min-width:90px;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bal{font-weight:700;font-size:18px;text-align:right}
+.age{font-size:12px}
+.old{color:var(--red)}.mid{color:var(--amb)}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:14px 22px;border-radius:30px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+a.wa{display:block;text-decoration:none;background:#25d366;color:#06240f;font-weight:600;border-radius:10px;padding:10px 12px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--acx);font-weight:600}.warn{background:var(--red);color:#fff;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}.pay{font-size:17px;font-weight:700;margin:4px 0}.card p{margin:6px 0}
+</style>
+</head>
+<body>
+<h1>📒 Carnet Crédit</h1>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Mes clients</button><button id="t2" onclick="tab(2)">Mon abonnement</button></div>
+<div id="bn"></div>
+<div id="v1"><div class="stats">
+  <div class="card"><div class="lbl">Total à recevoir</div><div class="big r" id="tot">0</div></div>
+  <div class="card"><div class="lbl">Clients qui doivent</div><div class="big" id="nb">0</div></div>
+</div>
+<div id="list"></div></div>
+<div id="v2" style="display:none">
+<div class="card" style="margin-bottom:10px"><div class="lbl">Statut</div><div class="pay" id="st"></div><div class="lbl" id="en"></div><div class="lbl" style="margin-top:8px">Votre identifiant : <b id="mid"></b></div></div>
+<div class="card" style="margin-bottom:10px"><b>Renouveler : 10 000 FCFA / mois</b>
+<p>Envoyez 10 000 FCFA par Mobile Money :</p>
+<div class="pay">Orange Money : 55 46 42 39</div><div class="lbl">Nom affiché : Abraham W.D. Douamba</div>
+<p class="lbl">Une question ? Écrivez-nous sur WhatsApp.</p>
+<div class="row"><a class="wa" id="wp" target="_blank" rel="noopener" href="#">J’ai payé : prévenir sur WhatsApp</a></div></div>
+<div class="card" style="margin-bottom:10px"><b>J’ai reçu mon code d’activation</b><input id="code" placeholder="Ex. 1-482913"><div class="row"><button class="p" onclick="activate()">Activer</button></div><div class="lbl" id="cm"></div></div>
+<div class="card" id="adm" style="display:none"><b>Espace vendeur</b><input id="apw" type="password" placeholder="Mot de passe vendeur"><div class="row"><button class="p" onclick="unlock()">Entrer</button></div><div class="lbl" id="am"></div><div id="gt" style="display:none"><b>Générer un code</b><input id="gid" placeholder="Identifiant du commerçant"><input id="gm" type="number" inputmode="numeric" placeholder="Nombre de mois (1, 12…)"><div class="row"><button class="p" onclick="gen()">Générer</button></div><div class="pay" id="go"></div></div></div>
+</div>
+<button class="p fab" onclick="openNew()">+ Nouvelle dette</button>
+
+<div class="modal" id="m" onclick="if(event.target===this)closeM()">
+  <div class="sheet">
+    <h2 id="mt" style="margin:0 0 6px;font-size:18px"></h2>
+    <div id="nf"><input id="name" placeholder="Nom du client"><input id="tel" type="tel" inputmode="tel" placeholder="Téléphone (ex. 22507070707)"></div>
+    <input id="amt" type="number" inputmode="numeric" placeholder="Montant en FCFA">
+    <div class="row"><button onclick="closeM()">Annuler</button><button class="p" onclick="save()">Enregistrer</button></div>
+  </div>
+</div>
+
+<script>
+var KEY="carnet-credit-v1",clients=[],mode="",cur=null;
+try{clients=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){clients=[]}
+if(!clients.length){clients=[{id:1,name:"Mamadou Diallo",phone:"22507070707",entries:[{t:"d",a:25000,d:Date.now()-25*864e5},{t:"p",a:10000,d:Date.now()-10*864e5}]},{id:2,name:"Awa Traoré",phone:"22505050505",entries:[{t:"d",a:8500,d:Date.now()-4*864e5}]}]}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(clients))}catch(e){}}
+function fmt(n){return n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g," ")+" FCFA"}
+function info(c){var b=0,s=null;c.entries.forEach(function(e){var o=b;b+=e.t==="d"?e.a:-e.a;if(b<=0)s=null;else if(o<=0)s=e.d});return{bal:b,days:s?Math.floor((Date.now()-s)/864e5):0}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function render(){
+  var rows=clients.map(function(c){return{c:c,i:info(c)}}).sort(function(a,b){return b.i.days-a.i.days||b.i.bal-a.i.bal});
+  var owe=rows.filter(function(r){return r.i.bal>0});
+  document.getElementById("tot").textContent=fmt(owe.reduce(function(s,r){return s+r.i.bal},0));
+  document.getElementById("nb").textContent=owe.length;
+  var h="";
+  rows.forEach(function(r){
+    var c=r.c,i=r.i,cls=i.days>=15?"old":i.days>=7?"mid":"";
+    var msg="Bonjour "+c.name+", il vous reste "+fmt(i.bal)+" à régler à la boutique. Merci de votre confiance !";
+    h+='<div class="card" style="margin-bottom:10px"><div class="top"><div><b>'+esc(c.name)+'</b><div class="lbl">'+esc(c.phone||"")+'</div></div><div><div class="bal">'+(i.bal>0?fmt(i.bal):"✅ À jour")+'</div>'+(i.bal>0?'<div class="age '+cls+'" style="text-align:right">depuis '+i.days+' jour'+(i.days>1?"s":"")+'</div>':"")+'</div></div><div class="row">'
+    +(i.bal>0&&c.phone?'<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+encodeURIComponent(c.phone.replace(/\D/g,""))+'?text='+encodeURIComponent(msg)+'">Relancer WhatsApp</a>':"")
+    +'<button class="p" onclick="openOp('+c.id+',\'p\')">Paiement</button><button onclick="openOp('+c.id+',\'d\')">+ Dette</button><button onclick="del('+c.id+')">🗑</button></div></div>';
+  });
+  document.getElementById("list").innerHTML=h||'<div class="empty">Aucun client. Touchez « + Nouvelle dette » pour commencer.</div>';
+}
+function show(t,nf){document.getElementById("mt").textContent=t;document.getElementById("nf").style.display=nf?"block":"none";document.getElementById("amt").value="";document.getElementById("m").classList.add("on")}
+function openNew(){mode="n";cur=null;document.getElementById("name").value="";document.getElementById("tel").value="";show("Nouvelle dette",true)}
+function openOp(id,t){mode=t;cur=id;var c=clients.filter(function(x){return x.id===id})[0];show((t==="p"?"Paiement de ":"Dette de ")+c.name,false)}
+function closeM(){document.getElementById("m").classList.remove("on")}
+function save(){
+  var a=parseInt(document.getElementById("amt").value,10);if(!a||a<=0)return;
+  if(mode==="n"){var n=document.getElementById("name").value.trim();if(!n)return;
+    var ph=document.getElementById("tel").value.trim(),ex=clients.filter(function(x){return x.name.toLowerCase()===n.toLowerCase()})[0];
+    if(ex){ex.entries.push({t:"d",a:a,d:Date.now()});if(ph)ex.phone=ph}
+    else clients.push({id:Date.now(),name:n,phone:ph,entries:[{t:"d",a:a,d:Date.now()}]})}
+  else clients.forEach(function(c){if(c.id===cur)c.entries.push({t:mode,a:a,d:Date.now()})});
+  persist();closeM();render();
+}
+function del(id){if(!confirm("Supprimer ce client ?"))return;clients=clients.filter(function(x){return x.id!==id});persist();render()}
+var OWNER="22658332798",SECRET="c0cfc49685021c164351f7585bc2f4af",ADMH="6cd0b4db8da63acdca62ab108b657ca6a6db278e9e5c5a654240c9515153062b",AK="carnet-abo-v1",abo=null;
+try{abo=JSON.parse(localStorage.getItem(AK)||"null")}catch(e){}
+if(!abo){abo={id:String(Math.floor(100000+Math.random()*900000)),end:Date.now()+30*864e5,trial:true,used:[]};saveAbo()}
+function saveAbo(){try{localStorage.setItem(AK,JSON.stringify(abo))}catch(e){}}
+async function sha(s){var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function dn(){return Math.floor(Date.now()/864e5)}
+async function mk(id,m,d){var t=d.toString(36);return m+"-"+t+"-"+(await sha(id+"|"+m+"|"+t+"|"+SECRET)).slice(0,12)}
+function nowT(){var n=Date.now();if(abo.seen&&n<abo.seen)n=abo.seen;else if(!abo.seen||n-abo.seen>6e4){abo.seen=n;saveAbo()}return n}
+function left(){return Math.ceil((abo.end-nowT())/864e5)}
+function active(){return left()>0}
+function tab(n){document.getElementById("v1").style.display=n===1?"block":"none";document.getElementById("v2").style.display=n===2?"block":"none";document.getElementById("t1").className=n===1?"on":"";document.getElementById("t2").className=n===2?"on":"";if(n===2)renderAbo()}
+function renderAbo(){
+ var d=left(),a=active();
+ document.getElementById("st").textContent=a?(abo.trial?"Essai gratuit":"Abonnement actif")+" ✅":"Abonnement expiré ⛔";
+ document.getElementById("en").textContent=a?d+" jour"+(d>1?"s":"")+" restant"+(d>1?"s":"")+" (jusqu’au "+new Date(abo.end).toLocaleDateString("fr-FR")+")":"Renouvelez pour continuer à ajouter des dettes.";
+ document.getElementById("mid").textContent=abo.id;
+ document.getElementById("wp").href="https://wa.me/"+OWNER+"?text="+encodeURIComponent("Bonjour, j’ai payé mon abonnement Carnet Crédit. Mon identifiant : "+abo.id);
+ document.getElementById("adm").style.display=location.hash==="#admin"?"block":"none";
+ banner();
+}
+function banner(){var d=left(),b=document.getElementById("bn");b.innerHTML=!active()?'<div class="warn">Abonnement expiré. Allez dans « Mon abonnement » pour renouveler.</div>':d<=5?'<div class="warn">Votre abonnement se termine dans '+d+' jour'+(d>1?"s":"")+'.</div>':""}
+async function activate(){
+ var c=document.getElementById("code").value.trim().toLowerCase(),cm=document.getElementById("cm"),p=c.split("-"),m=parseInt(p[0],10),d=parseInt(p[1],36);
+ if(p.length!==3||!m||m>24||isNaN(d)||c!==(await mk(abo.id,m,d))){cm.textContent="Code incorrect.";return}
+ if(Math.abs(dn()-d)>3){cm.textContent="Ce code a expiré. Demandez-en un nouveau.";return}
+ if(abo.used.indexOf(c)>-1){cm.textContent="Ce code a déjà été utilisé.";return}
+ abo.used.push(c);abo.trial=false;abo.end=Math.max(nowT(),abo.end)+m*30*864e5;saveAbo();
+ document.getElementById("code").value="";cm.textContent="Compte prolongé de "+m+" mois ✅";renderAbo()}
+async function unlock(){var h=await sha(document.getElementById("apw").value+"|"+SECRET);if(h===ADMH){document.getElementById("gt").style.display="block";document.getElementById("am").textContent=""}else document.getElementById("am").textContent="Mot de passe incorrect."}
+async function gen(){var i=document.getElementById("gid").value.trim(),m=parseInt(document.getElementById("gm").value,10);if(!i||!m)return;document.getElementById("go").textContent="Code : "+(await mk(i,m,dn()))}
+var _no=openNew,_op=openOp;
+openNew=function(){if(!active()){tab(2);return}_no()};
+openOp=function(a,b){if(!active()){tab(2);return}_op(a,b)};
+banner();
+render();
+</script>
+<p class="lbl" style="text-align:center;margin:24px 0 0">Version 2</p>
+</body>
+</html>
