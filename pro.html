@@ -53,7 +53,7 @@ a.wa{display:block;text-decoration:none;background:#25d366;color:#06240f;font-we
 <p class="lbl">Une question ? Écrivez-nous sur WhatsApp.</p>
 <div class="row"><a class="wa" id="wp" target="_blank" rel="noopener" href="#">J’ai payé : prévenir sur WhatsApp</a></div></div>
 <div class="card" style="margin-bottom:10px"><b>J’ai reçu mon code d’activation</b><input id="code" placeholder="Ex. 1-482913"><div class="row"><button class="p" onclick="activate()">Activer</button></div><div class="lbl" id="cm"></div></div>
-<div class="card" id="adm" style="display:none"><b>Espace vendeur</b><input id="apw" type="password" placeholder="Mot de passe vendeur"><div class="row"><button class="p" onclick="unlock()">Entrer</button></div><div class="lbl" id="am"></div><div id="gt" style="display:none"><b>Générer un code</b><input id="gid" placeholder="Identifiant du commerçant"><input id="gm" type="number" inputmode="numeric" placeholder="Nombre de mois (1, 12…)"><div class="row"><button class="p" onclick="gen()">Générer</button></div><div class="pay" id="go"></div></div></div>
+<div class="card" id="adm" style="display:none"><b>Espace vendeur</b><input id="apw" type="password" placeholder="Mot de passe vendeur"><div class="row"><button class="p" onclick="unlock()">Entrer</button></div><div class="lbl" id="am"></div><div id="gt" style="display:none"><b>Générer un code</b><input id="gn" placeholder="Nom du commerçant"><input id="gp" type="tel" inputmode="tel" placeholder="Téléphone du commerçant (ex. 70 12 34 56)"><input id="gid" placeholder="Identifiant du commerçant"><input id="gm" type="number" inputmode="numeric" placeholder="Nombre de mois (1, 12…)"><div class="row"><button class="p" onclick="gen()">Générer</button></div><div class="pay" id="go"></div><a class="wa" id="gw" target="_blank" rel="noopener" style="display:none;margin-top:10px" href="#">Envoyer le code par WhatsApp</a><div class="lbl" id="gx"></div></div></div>
 </div>
 <button class="p fab" onclick="openNew()">+ Nouvelle dette</button>
 
@@ -132,13 +132,20 @@ async function activate(){
  abo.used.push(c);abo.trial=false;abo.end=Math.max(nowT(),abo.end)+m*30*864e5;saveAbo();
  document.getElementById("code").value="";cm.textContent="Compte prolongé de "+m+" mois ✅";renderAbo()}
 async function unlock(){var h=await sha(document.getElementById("apw").value+"|"+SECRET);if(h===ADMH){document.getElementById("gt").style.display="block";document.getElementById("am").textContent=""}else document.getElementById("am").textContent="Mot de passe incorrect."}
-async function gen(){var i=document.getElementById("gid").value.trim(),m=parseInt(document.getElementById("gm").value,10);if(!i||!m)return;document.getElementById("go").textContent="Code : "+(await mk(i,m,dn()))}
+async function gen(){
+ var i=document.getElementById("gid").value.trim(),m=parseInt(document.getElementById("gm").value,10);if(!i||!m)return;
+ var c=await mk(i,m,dn());document.getElementById("go").textContent="Code : "+c;
+ var nm=document.getElementById("gn").value.trim(),ph=document.getElementById("gp").value.replace(/\D/g,"");if(ph.length===8)ph="226"+ph;
+ var mois=new Date().toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+ var msg="Bonjour "+nm+" 👋 Paiement bien reçu, merci ! ✅\n\nVoici votre code d’abonnement Carnet Crédit ("+m+" mois, à partir de "+mois+") :\n\n🔑 "+c+"\n\nPour l’activer :\n1️⃣ Ouvrez l’application, onglet « Mon abonnement »\n2️⃣ Collez le code dans « J’ai reçu mon code d’activation »\n3️⃣ Touchez « Activer »\n\n⚠️ Le code est valable 3 jours et ne fonctionne qu’une fois.\n\nUne difficulté ? Écrivez-moi ici. Bonnes ventes ! 💪";
+ var a=document.getElementById("gw");a.href="https://wa.me/"+ph+"?text="+encodeURIComponent(msg);a.style.display=ph?"block":"none";
+ document.getElementById("gx").textContent=ph?"":"Entrez le téléphone du commerçant pour l’envoyer par WhatsApp."}
 var _no=openNew,_op=openOp;
 openNew=function(){if(!active()){tab(2);return}_no()};
 openOp=function(a,b){if(!active()){tab(2);return}_op(a,b)};
 banner();
 render();
 </script>
-<p class="lbl" style="text-align:center;margin:24px 0 0">Version 2</p>
+<p class="lbl" style="text-align:center;margin:24px 0 0">Version 3</p>
 </body>
 </html>
