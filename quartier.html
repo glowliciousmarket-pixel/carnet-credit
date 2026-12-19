@@ -137,7 +137,7 @@ async function gen(){
  var c=await mk(i,m,dn());document.getElementById("go").textContent="Code : "+c;
  var nm=document.getElementById("gn").value.trim(),ph=document.getElementById("gp").value.replace(/\D/g,"");if(ph.length===8)ph="226"+ph;
  var mois=new Date().toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
- var msg="Bonjour "+nm+" 👋 Paiement bien reçu, merci ! ✅\n\nVoici votre code d’abonnement Carnet Crédit ("+m+" mois, à partir de "+mois+") :\n\n🔑 "+c+"\n\nPour l’activer :\n1️⃣ Ouvrez l’application, onglet « Mon abonnement »\n2️⃣ Collez le code dans « J’ai reçu mon code d’activation »\n3️⃣ Touchez « Activer »\n\n⚠️ Le code est valable 3 jours et ne fonctionne qu’une fois.\n\nUne difficulté ? Écrivez-moi ici. Bonnes ventes ! 💪";
+ var msg="Bonjour "+nm+", paiement bien reçu, merci !\n\nVoici votre code d’abonnement Carnet Crédit ("+m+" mois, à partir de "+mois+") :\n\nCODE : "+c+"\n\nPour l’activer :\n1) Ouvrez l’application, onglet « Mon abonnement »\n2) Collez le code dans « J’ai reçu mon code d’activation »\n3) Touchez « Activer »\n\nAttention : le code est valable 3 jours et ne fonctionne qu’une fois.\n\nUne difficulté ? Écrivez-moi ici. Bonnes ventes !";
  var a=document.getElementById("gw");a.href="https://wa.me/"+ph+"?text="+encodeURIComponent(msg);a.style.display=ph?"block":"none";
  document.getElementById("gx").textContent=ph?"":"Entrez le téléphone du commerçant pour l’envoyer par WhatsApp."}
 var _no=openNew,_op=openOp;
@@ -146,6 +146,6 @@ openOp=function(a,b){if(!active()){tab(2);return}_op(a,b)};
 banner();
 render();
 </script>
-<p class="lbl" style="text-align:center;margin:24px 0 0">Version 3</p>
+<p class="lbl" style="text-align:center;margin:24px 0 0">Version 4</p>
 </body>
 </html>
